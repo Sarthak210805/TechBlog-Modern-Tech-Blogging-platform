@@ -66,7 +66,16 @@ You will need Python 3.8+ installed on your machine.
 
 ## 📸 Screenshots
 
-*(You can add screenshots of your beautiful Dark Mode, Chart.js Dashboard, and AI features here!)*
+Here is a glimpse of the TechBlog platform in action:
+
+**1. Hero Section & Search**
+![Hero Section](screenshots/hero.png)
+
+**2. Explore Categories & Trending Now**
+![Categories Section](screenshots/categories.png)
+
+**3. Latest Posts & Footer**
+![Latest Posts Section](screenshots/posts.png)
 
 ## 🤝 Contributing
 Contributions, issues, and feature requests are welcome!
