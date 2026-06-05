@@ -1,0 +1,40 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-chat-dots"></i> Comment Management</h3>
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>User</th>
+                        <th>Blog Post</th>
+                        <th>Comment</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comment in comments %}
+                    <tr>
+                        <td>{{ comment.user.username }}</td>
+                        <td><a href="{{ comment.blog.get_absolute_url }}" class="text-decoration-none">{{ comment.blog.title|truncatechars:30 }}</a></td>
+                        <td>{{ comment.content|truncatechars:50 }}</td>
+                        <td><small>{{ comment.created_at|date:"M d, Y" }}</small></td>
+                        <td>
+                            <form method="POST" action="{% url 'delete_comment' comment_id=comment.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this comment?')"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-secondary py-4">No comments yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

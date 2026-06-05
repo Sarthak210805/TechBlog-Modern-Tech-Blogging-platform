@@ -1,0 +1,169 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-graph-up"></i> Analytics Dashboard</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card bg-primary text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-eye fs-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_views }}</h3>
+                <small>Total Views</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card bg-danger text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-heart fs-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_likes }}</h3>
+                <small>Total Likes</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card bg-success text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-people fs-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+                <small>Total Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card bg-info text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-text fs-2"></i>
+                <h3 class="fw-bold mb-0">{{ total_posts }}</h3>
+                <small>Published Posts</small>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Most Viewed Posts</div>
+            <div class="card-body">
+                <canvas id="viewsChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Most Liked Posts</div>
+            <div class="card-body">
+                <canvas id="likesChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Posts by Category</div>
+            <div class="card-body">
+                <canvas id="categoryChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Engagement Overview</div>
+            <div class="card-body">
+                <canvas id="engagementChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const colors = [
+    'rgba(13, 110, 253, 0.7)', 'rgba(220, 53, 69, 0.7)', 'rgba(25, 135, 84, 0.7)',
+    'rgba(255, 193, 7, 0.7)', 'rgba(13, 202, 240, 0.7)', 'rgba(111, 66, 193, 0.7)'
+];
+
+{% comment %} Views Chart {% endcomment %}
+const viewsCtx = document.getElementById('viewsChart');
+if (viewsCtx) {
+    new Chart(viewsCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for p in most_viewed %}'{{ p.title|truncatechars:15 }}',{% endfor %}],
+            datasets: [{
+                label: 'Views',
+                data: [{% for p in most_viewed %}{{ p.views_count }},{% endfor %}],
+                backgroundColor: colors[0],
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+}
+
+{% comment %} Likes Chart {% endcomment %}
+const likesCtx = document.getElementById('likesChart');
+if (likesCtx) {
+    new Chart(likesCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for p in most_liked %}'{{ p.title|truncatechars:15 }}',{% endfor %}],
+            datasets: [{
+                label: 'Likes',
+                data: [{% for p in most_liked %}{{ p.likes_count }},{% endfor %}],
+                backgroundColor: colors[1],
+                borderColor: 'rgba(220, 53, 69, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+}
+
+{% comment %} Category Pie Chart {% endcomment %}
+const catCtx = document.getElementById('categoryChart');
+if (catCtx) {
+    new Chart(catCtx, {
+        type: 'pie',
+        data: {
+            labels: [{% for l in cat_labels %}'{{ l }}',{% endfor %}],
+            datasets: [{
+                data: [{% for d in cat_data %}{{ d }},{% endfor %}],
+                backgroundColor: colors,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+{% comment %} Engagement Doughnut Chart {% endcomment %}
+const engCtx = document.getElementById('engagementChart');
+if (engCtx) {
+    new Chart(engCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Views', 'Likes', 'Users', 'Posts'],
+            datasets: [{
+                data: [{{ total_views }}, {{ total_likes }}, {{ total_users }}, {{ total_posts }}],
+                backgroundColor: colors.slice(0, 4),
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+</script>
+{% endblock %}

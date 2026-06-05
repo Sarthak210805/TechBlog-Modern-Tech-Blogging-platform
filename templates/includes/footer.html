@@ -1,0 +1,48 @@
+<footer class="bg-dark text-light pt-5 pb-3 mt-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <h5 class="fw-bold"><i class="bi bi-cpu"></i> TechBlog</h5>
+                <p class="text-secondary">A modern tech blogging platform for developers, engineers, and tech enthusiasts. Share knowledge, learn together.</p>
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-outline-light btn-sm"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" class="btn btn-outline-light btn-sm"><i class="bi bi-github"></i></a>
+                    <a href="#" class="btn btn-outline-light btn-sm"><i class="bi bi-linkedin"></i></a>
+                    <a href="#" class="btn btn-outline-light btn-sm"><i class="bi bi-youtube"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <h6 class="fw-bold">Quick Links</h6>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'home' %}" class="text-secondary text-decoration-none">Home</a></li>
+                    <li><a href="{% url 'blog_list' %}" class="text-secondary text-decoration-none">Blogs</a></li>
+                    <li><a href="#" class="text-secondary text-decoration-none">About</a></li>
+                    <li><a href="#" class="text-secondary text-decoration-none">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <h6 class="fw-bold">Categories</h6>
+                <ul class="list-unstyled">
+                    {% for cat in all_categories|slice:":6" %}
+                    <li><a href="{% url 'blog_list' %}?category={{ cat.slug }}" class="text-secondary text-decoration-none">{{ cat.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-lg-4 col-md-4">
+                <h6 class="fw-bold">Newsletter</h6>
+                <p class="text-secondary small">Get the latest tech articles delivered to your inbox.</p>
+                <form class="input-group" method="POST" action="#">
+                    {% csrf_token %}
+                    <input type="email" class="form-control form-control-sm" placeholder="Your email" required>
+                    <button class="btn btn-primary btn-sm" type="submit">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        <hr class="border-secondary my-3">
+        <div class="row">
+            <div class="col text-center text-secondary small">
+                &copy; {% now "Y" %} TechBlog. Built with Django.
+            </div>
+        </div>
+    </div>
+</footer>

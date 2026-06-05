@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} - TechBlog{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            {% if post.featured_image %}
+            <img src="{{ post.featured_image.url }}" class="img-fluid rounded mb-4 w-100" style="max-height: 450px; object-fit: cover;" alt="{{ post.title }}">
+            {% endif %}
+            <div class="d-flex align-items-center gap-3 mb-3">
+                {% if post.category %}
+                <a href="{% url 'blog_list' %}?category={{ post.category.slug }}" class="badge bg-primary text-decoration-none">{{ post.category.name }}</a>
+                {% endif %}
+                {% for tag in post.tags.all %}
+                <a href="{% url 'blog_list' %}?tag={{ tag.slug }}" class="badge bg-secondary text-decoration-none">#{{ tag.name }}</a>
+                {% endfor %}
+            </div>
+            <h1 class="fw-bold">{{ post.title }}</h1>
+            <div class="d-flex align-items-center gap-3 text-secondary mb-4">
+                <div class="d-flex align-items-center">
+                    {% if post.author.profile.avatar %}
+                    <img src="{{ post.author.profile.avatar.url }}" class="rounded-circle me-2" style="width: 36px; height: 36px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white me-2" style="width: 36px; height: 36px; font-size: 0.9rem;">
+                        {{ post.author.username|first|upper }}
+                    </div>
+                    {% endif %}
+                    <div>
+                        <a href="{% url 'profile' username=post.author.username %}" class="text-decoration-none fw-bold text-dark">{{ post.author.username }}</a>
+                        <br><small>{{ post.published_at|date:"F d, Y" }} &middot; {{ post.views_count }} views</small>
+                    </div>
+                </div>
+            </div>
+            {% if post.excerpt %}
+            <div class="lead text-secondary mb-4 fst-italic">{{ post.excerpt }}</div>
+            {% endif %}
+            <div class="blog-content mb-4">
+                {{ post.content|linebreaks }}
+            </div>
+            <hr>
+            {% comment %} Engagement Buttons {% endcomment %}
+            <div class="d-flex gap-3 mb-4">
+                {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'like_toggle' blog_id=post.id %}" class="d-inline ajax-toggle">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm like-btn">
+                        <i class="bi {% if is_liked %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        <span class="like-count">{{ post.likes_count }}</span>
+                    </button>
+                </form>
+                <form method="POST" action="{% url 'bookmark_toggle' blog_id=post.id %}" class="d-inline ajax-toggle">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-warning btn-sm bookmark-btn">
+                        <i class="bi {% if is_bookmarked %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-danger btn-sm"><i class="bi bi-heart"></i> {{ post.likes_count }}</a>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-warning btn-sm"><i class="bi bi-bookmark"></i></a>
+                {% endif %}
+                <button class="btn btn-outline-primary btn-sm" onclick="navigator.clipboard.writeText(window.location.href);alert('Link copied!')">
+                    <i class="bi bi-share"></i> Share
+                </button>
+                {% if user == post.author or user.is_superuser %}
+                <a href="{% url 'blog_update' slug=post.slug %}" class="btn btn-outline-info btn-sm ms-auto">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a href="{% url 'blog_delete' slug=post.slug %}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+                {% endif %}
+            </div>
+            {% comment %} Comments Section {% endcomment %}
+            <hr>
+            <h4 class="fw-bold mb-3"><i class="bi bi-chat-dots"></i> Comments ({{ post.comment_count }})</h4>
+            {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'add_comment' blog_id=post.id %}" class="mb-4">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <textarea class="form-control" name="content" rows="3" placeholder="Write a comment..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+            </form>
+            {% else %}
+            <p class="text-secondary"><a href="{% url 'login' %}?next={{ request.path }}">Login</a> to leave a comment.</p>
+            {% endif %}
+            {% for comment in comments %}
+            <div class="card border-0 bg-light mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                {{ comment.user.username|first|upper }}
+                            </div>
+                            <strong>{{ comment.user.username }}</strong>
+                            <small class="text-secondary">{{ comment.created_at|timesince }} ago</small>
+                        </div>
+                        {% if user == comment.user or user.is_superuser %}
+                        <form method="POST" action="{% url 'delete_comment' comment_id=comment.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm text-danger" onclick="return confirm('Delete this comment?')"><i class="bi bi-trash"></i></button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <p class="mt-2 mb-1">{{ comment.content }}</p>
+                    {% if user.is_authenticated %}
+                    <button class="btn btn-sm text-primary" onclick="document.getElementById('reply-{{ comment.id }}').classList.toggle('d-none')">
+                        <i class="bi bi-reply"></i> Reply
+                    </button>
+                    {% endif %}
+                    <form method="POST" action="{% url 'add_comment' blog_id=post.id %}" id="reply-{{ comment.id }}" class="d-none mt-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                        <div class="input-group">
+                            <input class="form-control form-control-sm" name="content" placeholder="Write a reply..." required>
+                            <button class="btn btn-primary btn-sm" type="submit">Reply</button>
+                        </div>
+                    </form>
+                    {% for reply in comment.replies.all %}
+                    <div class="ms-4 mt-2 border-start ps-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <strong class="small">{{ reply.user.username }}</strong>
+                            <small class="text-secondary">{{ reply.created_at|timesince }} ago</small>
+                        </div>
+                        <p class="small mb-0">{{ reply.content }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-secondary">No comments yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

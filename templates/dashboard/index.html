@@ -1,0 +1,182 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-speedometer2"></i> Admin Dashboard</h3>
+<div class="row g-3 mb-4">
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="card bg-primary text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-people fs-2"></i>
+                <h4 class="fw-bold mb-0">{{ total_users }}</h4>
+                <small>Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="card bg-success text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-text fs-2"></i>
+                <h4 class="fw-bold mb-0">{{ total_posts }}</h4>
+                <small>Total Posts</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="card bg-info text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle fs-2"></i>
+                <h4 class="fw-bold mb-0">{{ total_published }}</h4>
+                <small>Published</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="card bg-warning text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-chat-dots fs-2"></i>
+                <h4 class="fw-bold mb-0">{{ total_comments }}</h4>
+                <small>Comments</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="card bg-danger text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-heart fs-2"></i>
+                <h4 class="fw-bold mb-0">{{ total_likes }}</h4>
+                <small>Likes</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="card bg-secondary text-white border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-eye fs-2"></i>
+                <h4 class="fw-bold mb-0">{{ total_views }}</h4>
+                <small>Views</small>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Most Viewed Posts</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>#</th><th>Title</th><th>Author</th><th>Views</th></tr></thead>
+                        <tbody>
+                            {% for post in most_viewed %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td><a href="{{ post.get_absolute_url }}" class="text-decoration-none">{{ post.title|truncatechars:35 }}</a></td>
+                                <td>{{ post.author.username }}</td>
+                                <td>{{ post.views_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Most Liked Posts</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>#</th><th>Title</th><th>Author</th><th>Likes</th></tr></thead>
+                        <tbody>
+                            {% for post in most_liked %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td><a href="{{ post.get_absolute_url }}" class="text-decoration-none">{{ post.title|truncatechars:35 }}</a></td>
+                                <td>{{ post.author.username }}</td>
+                                <td>{{ post.likes_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Most Active Users</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>#</th><th>User</th><th>Posts</th></tr></thead>
+                        <tbody>
+                            {% for u in most_active_users %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td><a href="{% url 'profile' username=u.username %}" class="text-decoration-none">{{ u.username }}</a></td>
+                                <td>{{ u.post_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Top Categories</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>#</th><th>Category</th><th>Posts</th></tr></thead>
+                        <tbody>
+                            {% for cat in top_categories %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ cat.name }}</td>
+                                <td>{{ cat.post_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row mt-4">
+    <div class="col-lg-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Posts Published (Monthly)</div>
+            <div class="card-body">
+                <canvas id="monthlyChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const ctx = document.getElementById('monthlyChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [{
+            label: 'Posts Published',
+            data: {{ chart_data|safe }},
+            backgroundColor: 'rgba(13, 110, 253, 0.5)',
+            borderColor: 'rgba(13, 110, 253, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+{% endblock %}
