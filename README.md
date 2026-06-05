@@ -64,19 +64,6 @@ You will need Python 3.8+ installed on your machine.
 7. **Access the Site:**
    Open your browser and navigate to `http://127.0.0.1:8000/`.
 
-## 📸 Screenshots
-
-Here is a glimpse of the TechBlog platform in action:
-
-**1. Hero Section & Search**
-![Hero Section](screenshots/hero.png)
-
-**2. Explore Categories & Trending Now**
-![Categories Section](screenshots/categories.png)
-
-**3. Latest Posts & Footer**
-![Latest Posts Section](screenshots/posts.png)
-
 ## 🤝 Contributing
 Contributions, issues, and feature requests are welcome!
 
